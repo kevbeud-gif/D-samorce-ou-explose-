@@ -3,7 +3,7 @@
 // À la fin, le verdict dit si le jeu est terminé (tout est jouable) ou non.
 const path = require("path"), fs = require("fs");
 const { chromium } = require("playwright");
-const FILE = path.resolve(__dirname, "..", "index.html");
+const FILE = path.resolve(__dirname, "..", process.env.FICHIER || "index.html"); // ex. FICHIER=desamorce_v2.html
 const N = +process.env.N || 60; // instances testées par module
 
 (async () => {
