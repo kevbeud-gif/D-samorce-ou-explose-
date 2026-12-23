@@ -690,7 +690,10 @@ roomMats.push(kFloor,kWall);
 const LM={l:2.8,h0:.04,h1:.08,b:.04},RBG=new THREE.Color(BG);
 function setRoom(k){ROOMA.visible=!k;ROOMK.visible=k;RBG.set(k?0xf2e6d4:BG);scene.background.copy(RBG);scene.fog.color.copy(RBG);scene.fog.density=k?.035:.13;
   Object.assign(LM,k?{l:1.9,h0:.1,h1:.14,b:.01}:{l:2.8,h0:.04,h1:.08,b:.04});lamp.color.setHex(k?0xfff3dc:0xffe0b0);hemi.color.setHex(k?0xfff4e8:0xc8d4ff);hemi.groundColor.setHex(k?0xd8b890:0x2a2418);
-  [lshade.material,lcap.material].forEach(m=>m.color.setHex(k?0xff7ab0:0x26402f));dust.visible=!k;pl.intensity=k?.12:.35;ren.toneMappingExposure=k?.95:1.2}
+  [lshade.material,lcap.material].forEach(m=>m.color.setHex(k?0xff7ab0:0x26402f));
+  /* réveil : chromé chez les adultes, jouet en plastique (bleu, cloches jaunes) chez les enfants */
+  [[redm,k?[0x2a8bff,.3,0]:[0x9e1414,.3,.55]],[chrome,k?[0xffd23a,.3,0]:[0xd8dcd0,.2,1]],[BELLS.G.material,k?[0xffd23a,.25,0]:[0xe2e5da,.18,1]],[BELLS.D.material,k?[0xff5aa0,.25,0]:[0xe2e5da,.18,1]]]
+    .forEach(([m,v])=>{m.color.setHex(v[0]);m.roughness=v[1];m.metalness=v[2]});dust.visible=!k;pl.intensity=k?.12:.35;ren.toneMappingExposure=k?.95:1.2}
 /* réveil à deux cloches : à portée de main, sonne régulièrement (voir manuel « Réveil ») */
 const clk=new THREE.Group(),CR=.072,CD=.05,CY=.035+CR,CLKH=[],CLKX=.6;clk.position.set(CLKX,.88,-.46);clk.rotation.y=-.7;scene.add(clk);
 const clkc=document.createElement("canvas");clkc.width=clkc.height=256;const clkx=clkc.getContext("2d"),clkt=new THREE.CanvasTexture(clkc);clkt.encoding=THREE.sRGBEncoding;clkt.anisotropy=AN;
