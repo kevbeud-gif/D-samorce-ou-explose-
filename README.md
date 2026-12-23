@@ -4,10 +4,14 @@ Jeu de désamorçage de bombe à 2 joueurs : **le joueur VR** a la bombe (casque
 Tout le jeu tient dans un seul fichier : `index.html`. Three.js est inclus, donc il marche **sans internet**.
 
 ## Jouer
-Ouvre `index.html` dans un navigateur, ou dans le navigateur du casque pour la VR. Le manuel s'ouvre avec le lien « Manuel ».
+En ligne : https://kevbeud-gif.github.io/D-samorce-ou-explose-/ (ou ouvre `index.html`).
+
+1. Accueil sur fond noir : dossier **TOP SECRET** (le manuel, à lire sur téléphone), bombe **VR** (casque) ou bombe **écran** (téléphone ou ordinateur).
+2. Choix de la **bombe adulte** (le bunker) ou de la **bombe enfant** (la chambre, bombe en plastique façon jouet).
+3. Réglages dans la pièce, puis on joue.
 
 - **3 difficultés** : Recrue, Agent, Expert. **4 modules sont réservés à l'Expert** : Binaire, Portes logiques, Couleurs, Chrono.
-- **Pack enfant** avec son propre manuel.
+- **Pack enfant** dans une chambre d'enfant, avec son propre manuel.
 - Un **réveil** sur la table sonne de temps en temps : frappe la bonne cloche.
 
 ## Tests
