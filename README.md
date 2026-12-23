@@ -19,4 +19,4 @@ Les tests résolvent automatiquement chaque module des centaines de fois, jouent
 Ils se terminent par le verdict **JEU TERMINÉ : OUI / NON**.
 
 ## Icônes
-Le dossier `icones/` contient 5 icônes en 512×512 : style réaliste et sombre : charge explosive, réveil, fil coupé, Expert (crâne au pochoir), manuel confidentiel.
+Le dossier `icones/` contient le logo (`logo.png`, 1024×1024, affiché sur l’accueil) et 5 icônes en 512×512 : style réaliste et sombre : charge explosive, réveil, fil coupé, Expert (crâne au pochoir), manuel confidentiel.
