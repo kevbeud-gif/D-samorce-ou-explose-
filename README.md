@@ -19,4 +19,4 @@ Les tests résolvent automatiquement chaque module des centaines de fois, jouent
 Ils se terminent par le verdict **JEU TERMINÉ : OUI / NON**.
 
 ## Icônes
-Le dossier `icones/` contient 5 icônes en 512×512 : bombe, réveil, fils, Expert, pack enfant.
+Le dossier `icones/` contient 5 icônes en 512×512 : style réaliste et sombre : charge explosive, réveil, fil coupé, Expert (crâne au pochoir), manuel confidentiel.
