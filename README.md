@@ -6,13 +6,16 @@ Tout le jeu tient dans un seul fichier : `index.html`. Three.js est inclus, donc
 ## Jouer
 En ligne : https://kevbeud-gif.github.io/D-samorce-ou-explose-/ (ou ouvre `index.html`).
 
-1. Accueil sur fond noir : dossier **TOP SECRET** (le manuel, à lire sur téléphone), bombe **VR** (casque) ou bombe **écran** (téléphone ou ordinateur).
+1. Accueil sur fond noir : dossier **TOP SECRET** (le manuel, à lire sur téléphone) ou bombe **VR** (casque). Le jeu se joue uniquement en VR.
 2. Choix de la **bombe adulte** (le bunker) ou de la **bombe enfant** (la chambre, bombe en plastique façon jouet).
 3. Réglages dans la pièce, puis on joue.
 
 - **3 difficultés** : Recrue, Agent, Expert. **4 modules sont réservés à l'Expert** : Binaire, Portes logiques, Couleurs, Chrono.
 - **Pack enfant** dans une chambre d'enfant, avec son propre manuel.
 - Un **réveil** sur la table sonne de temps en temps : frappe la bonne cloche.
+
+## Mode développeur
+L'adresse `…/?dev` réaffiche l'entrée « Jouer sur l'écran », cachée pour les joueurs. Elle sert aux mises à jour et aux captures.
 
 ## Tests
 ```
