@@ -532,7 +532,7 @@ async function enterVR(){
     if(!navigator.xr)throw new Error("WebXR absent");
     if(!(await navigator.xr.isSessionSupported("immersive-vr")))throw new Error("immersive-vr non pris en charge");
     ren.xr.setSession(await navigator.xr.requestSession("immersive-vr",{optionalFeatures:["local-floor"]}));
-  }catch(e){$("#msg").textContent="RV impossible : "+(e&&e.message||e)+". Ouvre la page directement dans le navigateur du Quest."}
+  }catch(e){$("#msg").textContent=$("#lmsg").textContent="VR impossible : "+(e&&e.message||e)+". Ouvre cette page dans le navigateur de ton Meta Quest."}
 }
 route();
 </script>
@@ -1360,8 +1360,8 @@ function press(h){
 }
 const AX=new THREE.Vector3(1,0,0),AY=new THREE.Vector3(0,1,0);
 function setRay(c){const o=new THREE.Vector3().setFromMatrixPosition(c.matrixWorld),d=new THREE.Vector3(0,0,-1).applyMatrix4(new THREE.Matrix4().extractRotation(c.matrixWorld));ray.set(o,d)}
-function pick(){const h=ray.intersectObjects(hits.concat(SH,CLKH),false)[0];if(!h)return{grab:1};
-  const o=h.object.userData;if(o.tap){o.tap();return{}}
+function pick(){const L=VRUI.lobby?[]:hits.concat(SH,CLKH),h=ray.intersectObjects(L.concat(UIH.filter(o=>o.visible&&o.parent.visible)),false)[0];if(!h)return{grab:1};
+  const o=h.object.userData;if(o.tap){o.tap(h);return{}}
   if(o.M){const b=press(h);return b?{b}:{grab:1}}
   return{grab:1}}
 function startGrab(c){if(GR)return;const cq=new THREE.Quaternion(),cp=new THREE.Vector3();c.getWorldQuaternion(cq);c.getWorldPosition(cp);tq=null;
@@ -1408,7 +1408,7 @@ document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{if(b.dataset.v!=
 /* parcours : 1. manuel / VR / écran  →  2. bombe adulte ou enfant  →  3. réglages dans la pièce, puis on joue */
 const goStep=n=>{STEP=n;playing=false;route();scrollTo(0,0)};
 $("#t-man").onclick=()=>{MK=false;setMan();man=true;route();scrollTo(0,0)};
-$("#t-vr").onclick=()=>{MODE="vr";goStep(2)};
+$("#t-vr").onclick=()=>{MODE="vr";$("#lmsg").textContent="";enterVR()};
 $("#t-scr").onclick=()=>{MODE="scr";goStep(2)};
 /* jeu réservé à la VR : l’entrée « écran » est cachée. Elle reste disponible pour les mises à jour et les tests avec l’adresse …/?dev */
 if(/[?&]dev\b/.test(location.search))$("#t-scr").hidden=false;
@@ -1443,6 +1443,59 @@ setInterval(()=>{
 },400);
 /* boucle */
 let last=0;
+/* ===== menus dans le casque : dès qu’on entre en VR, tout se fait en VR =====
+   1. le hall (fond noir, logo, deux bombes) : on vise une bombe et on appuie sur la gâchette
+   2. dans la pièce, un panneau de réglages à gauche de la table : difficulté, minuteur, coupures, armer, changer de bombe */
+const UIH=[],VRUI={lobby:false};let VRSIM=false;
+const uiCanvas=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=AN;return{c,x:c.getContext("2d"),t}};
+const uiRR=(x,X,Y,W,H,r)=>{x.beginPath();x.roundRect(X,Y,W,H,r)};
+// --- 1. le hall ---
+const LOBBY=new THREE.Group();LOBBY.visible=false;scene.add(LOBBY);
+const lobbyImg=sel=>document.querySelector(sel);
+function lobbyTile(imgSel,title,sub,x,kid){const U=uiCanvas(512,620),m=new THREE.Mesh(new THREE.PlaneGeometry(.46,.557),new THREE.MeshBasicMaterial({map:U.t,toneMapped:false,transparent:true}));
+  m.position.set(x,1.22,-1.15);m.rotation.y=-x*.55;LOBBY.add(m);UIH.push(m);m.userData.hov=0;
+  m.userData.draw=()=>{const X=U.x,h=m.userData.hov;X.clearRect(0,0,512,620);const g=X.createRadialGradient(256,240,20,256,300,360);g.addColorStop(0,"#1f201d");g.addColorStop(1,"#070707");X.fillStyle=g;uiRR(X,4,4,504,612,22);X.fill();
+    X.lineWidth=h?8:3;X.strokeStyle=h?"#e0b43a":"#34352f";uiRR(X,4,4,504,612,22);X.stroke();const im=lobbyImg(imgSel);if(im&&im.complete)X.drawImage(im,36,20,440,440);
+    X.textAlign="center";X.fillStyle="#efeadb";X.font="900 46px system-ui,Arial";X.fillText(title,256,515);X.fillStyle="#9c9786";X.font="500 30px system-ui,Arial";X.fillText(sub,256,565);U.t.needsUpdate=true};
+  m.userData.tap=()=>{beep(700,.08);chooseBomb(kid)};m.userData.draw();return m}
+const LT1=lobbyTile("#t-ad img","BOMBE ADULTE","le bunker",-.29,false),LT2=lobbyTile("#t-kd img","BOMBE ENFANT","la chambre",.29,true);
+{const U=uiCanvas(512,512),m=new THREE.Mesh(new THREE.PlaneGeometry(.42,.42),new THREE.MeshBasicMaterial({map:U.t,toneMapped:false,transparent:true}));m.position.set(0,1.78,-1.3);LOBBY.add(m);
+  const d=()=>{const im=lobbyImg("#llogo");if(im&&im.complete){U.x.clearRect(0,0,512,512);U.x.drawImage(im,0,0,512,512);U.t.needsUpdate=true}else setTimeout(d,300)};d()}
+{const U=uiCanvas(1024,96),m=new THREE.Mesh(new THREE.PlaneGeometry(.9,.084),new THREE.MeshBasicMaterial({map:U.t,toneMapped:false,transparent:true}));m.position.set(0,.86,-1.12);m.rotation.x=-.35;LOBBY.add(m);
+  U.x.fillStyle="#8a8676";U.x.font="600 38px system-ui,Arial";U.x.textAlign="center";U.x.textBaseline="middle";U.x.fillText("Vise une bombe avec la manette et appuie sur la gâchette",512,48);U.t.needsUpdate=true}
+setTimeout(()=>{LT1.userData.draw();LT2.userData.draw()},800);
+function lobbyOn(){VRUI.lobby=true;LOBBY.visible=true;SETP.visible=false;ROOMA.visible=ROOMK.visible=false;rig.visible=false;clk.visible=false;lampG.visible=false;dust.visible=false;
+  scene.background.set(0x000000);scene.fog.color.set(0x000000);hemi.intensity=.6;if(S)S.state=S.state==="run"?"idle":S.state}
+function chooseBomb(kid){VRUI.lobby=false;LOBBY.visible=false;rig.visible=true;clk.visible=true;lampG.visible=true;setKid(kid);boReset();setPanel()}
+// --- 2. le panneau de réglages ---
+const VPW=600,VPH=760,VPU=uiCanvas(VPW,VPH),SETP=new THREE.Mesh(new THREE.PlaneGeometry(.39,.494),new THREE.MeshBasicMaterial({map:VPU.t,toneMapped:false,transparent:true}));
+SETP.position.set(-.74,1.2,-.42);SETP.rotation.set(-.22,.72,0,"YXZ");SETP.visible=false;scene.add(SETP);UIH.push(SETP);
+let VPB=[];
+function drawPanel(){const X=VPU.x,ad=!K;VPB=[];X.clearRect(0,0,VPW,VPH);X.fillStyle=K?"#fffaf0":"#151614";uiRR(X,4,4,VPW-8,VPH-8,K?36:14);X.fill();X.lineWidth=6;X.strokeStyle=K?"#ffd23a":"#c9a227";X.stroke();
+  const ink=K?"#2a2a4a":"#e8e3d4",mut=K?"#6a6a8a":"#9c9786",acc=K?"#ff4b8a":"#e0b43a",F=K?"800 ":"700 ";
+  X.textAlign="center";X.textBaseline="middle";X.fillStyle=acc;X.font="900 34px system-ui,Arial";X.fillText(K?"🧸 BOMBE ENFANT":"💣 BOMBE ADULTE",VPW/2,52);
+  X.fillStyle=mut;X.font="500 24px system-ui,Arial";X.fillText(S&&S.state==="won"?"Niveau "+S.level+" désamorcé !":S&&S.state==="lost"?"BOUM ! Elle a explosé.":"Niveau "+(S?S.level:1)+" · prête",VPW/2,94);
+  const row=(y,label,val,cb)=>{X.textAlign="left";X.fillStyle=mut;X.font="600 24px system-ui,Arial";X.fillText(label,40,y-34);
+    btn(40,y-12,80,70,"◀",()=>cb(-1));X.fillStyle=ink;X.font=F+"34px system-ui,Arial";X.textAlign="center";X.fillText(val,VPW/2,y+23);btn(VPW-120,y-12,80,70,"▶",()=>cb(1))};
+  const btn=(x,y,w,h,t,f,main)=>{X.fillStyle=main?(K?"#33c45a":"#c9a227"):(K?"#e8f2ff":"#2a2c29");uiRR(X,x,y,w,h,K?24:8);X.fill();X.strokeStyle=K?"#ffffff":"rgba(255,255,255,.15)";X.lineWidth=2;X.stroke();
+    X.fillStyle=main?(K?"#fff":"#141414"):ink;X.font=(main?"900 34px ":"800 30px ")+"system-ui,Arial";X.textAlign="center";X.fillText(t,x+w/2,y+h/2+2);VPB.push({x,y,w,h,f})};
+  let y=180;
+  if(ad){row(y,"Difficulté",DIFS[DIF].n,d=>{$("#dif").value=(DIF+d+3)%3;$("#dif").onchange()});y+=135}
+  row(y,"Minuteur",TM+" min",d=>{TM=Math.max(1,Math.min(10,TM+d));$("#tm").value=TM;$("#tmv").textContent=TM;newBomb(1)});y+=120;
+  btn(40,y,VPW-80,70,"💡 Coupures de lumière : "+(BOK?"OUI":"NON"),()=>{BOK=!BOK;setBo();boReset()});y+=100;
+  const st=S?S.state:"idle",main={idle:"▶ ARMER LA BOMBE",won:"▶ NIVEAU SUIVANT",lost:"↺ RECOMMENCER"}[st]||"▶ ARMER LA BOMBE";
+  btn(40,y,VPW-80,96,main,()=>{act();setPanel()},true);y+=124;
+  btn(40,y,VPW-80,64,"⟲ Changer de bombe",()=>lobbyOn());
+  X.fillStyle=mut;X.font="500 20px system-ui,Arial";X.textAlign="center";X.fillText(K?"N’importe quelle cloche arrête le réveil":"Le manuel est sur le téléphone de ton coéquipier",VPW/2,VPH-34);
+  VPU.t.needsUpdate=true}
+SETP.userData.tap=h=>{if(!h||!h.uv)return;const px=h.uv.x*VPW,py=(1-h.uv.y)*VPH,b=VPB.find(b=>px>=b.x&&px<=b.x+b.w&&py>=b.y&&py<=b.y+b.h);if(b){beep(800,.05);b.f();drawPanel()}};
+let lastPS="";
+function setPanel(){const vr=ren.xr.isPresenting||VRSIM;SETP.visible=vr&&!VRUI.lobby&&S&&S.state!=="run";if(SETP.visible)drawPanel()}
+function vrUiUpdate(){if(!(ren.xr.isPresenting||VRSIM))return;const k=(S?S.state:"")+VRUI.lobby;if(k!==lastPS){lastPS=k;setPanel()}}
+// entrer en VR depuis l’accueil : directement dans le hall
+ren.xr.addEventListener("sessionstart",()=>{STEP=3;playing=false;route();lobbyOn()});
+ren.xr.addEventListener("sessionend",()=>{VRUI.lobby=false;LOBBY.visible=false;SETP.visible=false;rig.visible=clk.visible=lampG.visible=true;setRoom(K);STEP=1;playing=false;route()});
+
 ren.setAnimationLoop(t=>{
   const dt=Math.min((t-last)/1000,.1);last=t;heart();
   if(S.state==="run"){
@@ -1456,7 +1509,8 @@ ren.setAnimationLoop(t=>{
     if(!M.act){if((M.wait-=dt)<=0){M.begin();M.act=1;M.left=M.dur;M.dirty=1;beep(900,.15,.12)}}
     else{M.left-=dt;M.tick&&M.tick(dt);if(M.act&&M.left<=0)M.bad()}});
   MS.concat(NM).forEach(M=>{if(M.anim&&now-M.lt>90){M.dirty=1;M.lt=now}if(M.dirty){M.dirty=0;paint(M)}});
-  if(!ren.xr.isPresenting){const g=camGoal();cam.position.lerp(g.p,.12);camL.lerp(g.l,.12);cam.lookAt(camL);
+  vrUiUpdate();
+  if(!ren.xr.isPresenting&&!VRSIM){const g=camGoal();cam.position.lerp(g.p,.12);camL.lerp(g.l,.12);cam.lookAt(camL);
     if(FX.shake>0){cam.position.x+=(Math.random()-.5)*FX.shake;cam.position.y+=(Math.random()-.5)*FX.shake}}
   if(ren.xr.isPresenting||(STEP===3&&!man))ren.render(scene,cam);
 });
